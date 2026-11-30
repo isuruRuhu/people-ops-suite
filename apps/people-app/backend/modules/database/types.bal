@@ -1265,8 +1265,8 @@ public type UpdateEmployeeJobInfoPayload record {|
     # Probation end date; an empty string clears it
     @constraint:String {pattern: re `^(\d{4}-\d{2}-\d{2})?$`}
     string? probationEndDate = ();
-    # Agreement end date
-    @constraint:String {pattern: re `${DATE_PATTERN}`}
+    # Agreement end date; an empty string clears it
+    @constraint:String {pattern: re `^(\d{4}-\d{2}-\d{2})?$`}
     string? agreementEndDate = ();
     # Employment type ID
     int? employmentTypeId = ();

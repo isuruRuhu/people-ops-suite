@@ -1162,8 +1162,8 @@ isolated function toSchedulableColumns(database:UpdateEmployeeJobInfoPayload pay
         if !SCHEDULABLE_FIELD_COLUMNS.hasKey('field) {
             return error(string `${'field} cannot be scheduled for a future date`);
         }
-        // An empty probation end date is a request to clear it; the scheduler sets NULL from a null value.
-        json columnValue = 'field == "probationEndDate" && value == "" ? () : value;
+        // A clear is stored as null, which the scheduler writes as NULL.
+        json columnValue = database:isScheduledClear('field, value) ? () : value;
         columns[SCHEDULABLE_FIELD_COLUMNS.get('field)] = columnValue;
     }
 
