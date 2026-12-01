@@ -782,3 +782,28 @@ isolated function reportingLineFromRow(ReportingLineRow row) returns ReportingLi
         through: {employeeId, firstName: row.throughFirstName ?: "", lastName: row.throughLastName ?: ""}
     };
 }
+
+# Whether a scheduled job-info change clears its column rather than setting it.
+#
+# The same values clear a field applied now: an empty probation or agreement end date, and
+# OFFICE_CLEAR_SENTINEL or UNIT_CLEAR_SENTINEL for the office or unit. A scheduled clear has to
+# be stored as null, since the scheduler writes the stored value as it is: "" is no date, and
+# -1 is no office or unit, so either would fail on the effective date.
+#
+# + 'field - Job-info payload field name, such as "agreementEndDate"
+# + value - The value the change sets
+# + return - True when the column should be set to NULL
+public isolated function isScheduledClear(string 'field, json value) returns boolean {
+    match 'field {
+        "probationEndDate"|"agreementEndDate" => {
+            return value == "";
+        }
+        "officeId" => {
+            return value == OFFICE_CLEAR_SENTINEL;
+        }
+        "unitId" => {
+            return value == UNIT_CLEAR_SENTINEL;
+        }
+    }
+    return false;
+}

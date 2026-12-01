@@ -822,7 +822,7 @@ isolated function getEmergencyContactsByEmployeeIdQuery(string employeeId) retur
 isolated function getBusinessUnitsQuery(boolean includeInactive = false) returns sql:ParameterizedQuery {
     sql:ParameterizedQuery query = `SELECT bu.id, bu.name, bu.head_email, bu.is_active,
         (SELECT COUNT(*) FROM employee
-            WHERE business_unit_id = bu.id AND employee_status = 'Active') AS active_employee_count
+            WHERE business_unit_id = bu.id AND employee_status IN ('Active', 'New joiner')) AS active_employee_count
         FROM business_unit bu`;
     if !includeInactive {
         query = sql:queryConcat(query, ` WHERE bu.is_active = 1`);
@@ -840,7 +840,7 @@ isolated function getTeamsQuery(int? buId = (), boolean includeInactive = false)
         SELECT
             t.id, t.name, t.head_email, t.is_active,
             (SELECT COUNT(*) FROM employee
-                WHERE team_id = t.id AND employee_status = 'Active') AS active_employee_count
+                WHERE team_id = t.id AND employee_status IN ('Active', 'New joiner')) AS active_employee_count
         FROM
             team t`;
 
@@ -870,7 +870,7 @@ isolated function getSubTeamsQuery(int? teamId = (), boolean includeInactive = f
         SELECT DISTINCT
             st.id, st.name, st.head_email, st.is_active,
             (SELECT COUNT(*) FROM employee
-                WHERE sub_team_id = st.id AND employee_status = 'Active') AS active_employee_count
+                WHERE sub_team_id = st.id AND employee_status IN ('Active', 'New joiner')) AS active_employee_count
         FROM
             sub_team st`;
     if teamId is int {
@@ -969,7 +969,7 @@ isolated function getUnitsQuery(int? subTeamId = (), boolean includeInactive = f
         SELECT DISTINCT
             u.id, u.name, u.head_email, u.is_active,
             (SELECT COUNT(*) FROM employee
-                WHERE unit_id = u.id AND employee_status = 'Active') AS active_employee_count
+                WHERE unit_id = u.id AND employee_status IN ('Active', 'New joiner')) AS active_employee_count
         FROM
             unit u`;
     if subTeamId is int {
@@ -1288,7 +1288,7 @@ isolated function getCompanyOrgChartStructureQuery() returns sql:ParameterizedQu
         bu.head_email,
         bu.is_active,
         (SELECT COUNT(*) FROM employee
-            WHERE business_unit_id = bu.id AND employee_status = 'Active') AS active_employee_count,
+            WHERE business_unit_id = bu.id AND employee_status IN ('Active', 'New joiner')) AS active_employee_count,
         COALESCE(
             (
                 SELECT JSON_ARRAYAGG(team_sub.obj)
@@ -1432,7 +1432,7 @@ isolated function getCareerFunctionsQuery(boolean includeInactive = false) retur
             (SELECT COUNT(*)
                 FROM employee e
                 JOIN designation d ON d.id = e.designation_id
-                WHERE d.career_function_id = cf.id AND e.employee_status = 'Active'
+                WHERE d.career_function_id = cf.id AND e.employee_status IN ('Active', 'New joiner')
             ) AS active_employee_count
         FROM career_function cf`;
     if !includeInactive {
@@ -1457,7 +1457,7 @@ isolated function getDesignationsQuery(int? careerFunctionId = (), boolean inclu
             d.is_active,
             (SELECT COUNT(*)
                 FROM employee e
-                WHERE e.designation_id = d.id AND e.employee_status = 'Active'
+                WHERE e.designation_id = d.id AND e.employee_status IN ('Active', 'New joiner')
             ) AS active_employee_count
         FROM designation d`;
 

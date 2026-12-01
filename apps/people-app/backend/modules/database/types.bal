@@ -659,7 +659,7 @@ public type OrgStructureBase record {|
     # Whether the entity is active.
     @sql:Column {name: "is_active"}
     boolean isActive;
-    # Number of active employees currently assigned to this entity.
+    # Number of active employees and new joiners currently assigned to this entity.
     @sql:Column {name: "active_employee_count"}
     int activeEmployeeCount;
 |};
@@ -720,7 +720,7 @@ public type CareerFunction record {|
     # Whether the career function is active
     @sql:Column {name: "is_active"}
     boolean isActive;
-    # Number of active employees across this career function's designations
+    # Number of active employees and new joiners across this career function's designations
     @sql:Column {name: "active_employee_count"}
     int activeEmployeeCount;
 |};
@@ -740,7 +740,7 @@ public type Designation record {|
     # Whether the designation is active
     @sql:Column {name: "is_active"}
     boolean isActive;
-    # Number of active employees holding this designation
+    # Number of active employees and new joiners holding this designation
     @sql:Column {name: "active_employee_count"}
     int activeEmployeeCount;
 |};
@@ -1273,8 +1273,8 @@ public type UpdateEmployeeJobInfoPayload record {|
     # Probation end date; an empty string clears it
     @constraint:String {pattern: re `^(\d{4}-\d{2}-\d{2})?$`}
     string? probationEndDate = ();
-    # Agreement end date
-    @constraint:String {pattern: re `${DATE_PATTERN}`}
+    # Agreement end date; an empty string clears it
+    @constraint:String {pattern: re `^(\d{4}-\d{2}-\d{2})?$`}
     string? agreementEndDate = ();
     # Employment type ID
     int? employmentTypeId = ();
@@ -1651,7 +1651,7 @@ type CompanyOrgChartBusinessUnitRow record {|
     # Whether the business unit is active.
     @sql:Column {name: "is_active"}
     boolean isActive;
-    # Number of active employees currently assigned to this business unit.
+    # Number of active employees and new joiners currently assigned to this business unit.
     @sql:Column {name: "active_employee_count"}
     int activeEmployeeCount;
     # Teams with nested sub-teams and units as raw JSON.

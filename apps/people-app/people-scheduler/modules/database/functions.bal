@@ -153,6 +153,10 @@ final readonly & map<string> SCHEDULABLE_COLUMNS = {
 # up with. Not a column: it is a separate table, synced rather than assigned.
 const string ADDITIONAL_MANAGERS_KEY = "additional_manager_emails";
 
+# How the backend queued Office or Unit "None" before 1.4.3, which no office or unit has.
+# It queues null now, but changes queued earlier may still be pending.
+const int LEGACY_NONE_ID = -1;
+
 # Apply every scheduled change whose effective date has begun where the employee works.
 #
 # The date begins at local midnight in the timezone of the employee's work location (see
@@ -301,6 +305,8 @@ isolated function writeScheduledChange(int employeePkId, map<json> changes, stri
 isolated function assignmentFor(string column, json value) returns sql:ParameterizedQuery? {
     string? text = value is () ? () : value.toString();
     int? number = value is int ? value : ();
+    // For Office and Unit only: no other field was ever queued as -1.
+    int? officeOrUnitId = number == LEGACY_NONE_ID ? () : number;
 
     match column {
         "epf" => { return `epf = ${text}`; }
@@ -316,11 +322,11 @@ isolated function assignmentFor(string column, json value) returns sql:Parameter
         "agreement_end_date" => { return `agreement_end_date = ${text}`; }
         "employment_type_id" => { return `employment_type_id = ${number}`; }
         "designation_id" => { return `designation_id = ${number}`; }
-        "office_id" => { return `office_id = ${number}`; }
+        "office_id" => { return `office_id = ${officeOrUnitId}`; }
         "team_id" => { return `team_id = ${number}`; }
         "sub_team_id" => { return `sub_team_id = ${number}`; }
         "business_unit_id" => { return `business_unit_id = ${number}`; }
-        "unit_id" => { return `unit_id = ${number}`; }
+        "unit_id" => { return `unit_id = ${officeOrUnitId}`; }
         "house_id" => { return `house_id = ${number}`; }
     }
     return ();
