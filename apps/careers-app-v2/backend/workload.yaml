@@ -1,6 +1,6 @@
 apiVersion: openchoreo.dev/v1alpha1
 metadata:
-  name: careers-app-v2-backend
+  name: backend
 endpoints:
 - name: default-endpoint
   displayName: Default Endpoint
